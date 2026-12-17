@@ -39,7 +39,7 @@ def test_dbc_attributes():
 
 @pytest.mark.integration
 def test_cluster_dbc_attributes():
-    database_filepath = os.path.join(os.path.dirname(__file__), 'databases\\attributes.dbc')
+    database_filepath = os.path.join(os.path.dirname(__file__), '..', 'databases', 'attributes.dbc')
     with database.Database(database_filepath) as db:
         cluster = db.clusters['Cluster']
         frame1 = cluster.frames['Msg1']
@@ -65,7 +65,7 @@ def test_cluster_dbc_attributes():
 
 @pytest.mark.integration
 def test_ecu_dbc_attributes():
-    database_filepath = os.path.join(os.path.dirname(__file__), 'databases\\attributes.dbc')
+    database_filepath = os.path.join(os.path.dirname(__file__), '..', 'databases', 'attributes.dbc')
     with database.Database(database_filepath) as db:
         cluster = db.clusters['Cluster']
         ecu1 = cluster.ecus['ECU1']
@@ -92,7 +92,7 @@ def test_ecu_dbc_attributes():
 
 @pytest.mark.integration
 def test_frame_dbc_attributes():
-    database_filepath = os.path.join(os.path.dirname(__file__), 'databases\\attributes.dbc')
+    database_filepath = os.path.join(os.path.dirname(__file__), '..', 'databases', 'attributes.dbc')
     with database.Database(database_filepath) as db:
         cluster = db.clusters['Cluster']
         frame1 = cluster.frames['Msg1']
@@ -131,7 +131,7 @@ def test_frame_dbc_attributes():
 
 @pytest.mark.integration
 def test_signal_dbc_attributes():
-    database_filepath = os.path.join(os.path.dirname(__file__), 'databases\\attributes.dbc')
+    database_filepath = os.path.join(os.path.dirname(__file__), '..', 'databases', 'attributes.dbc')
     with database.Database(database_filepath) as db:
         cluster = db.clusters['Cluster']
         frame1 = cluster.frames['Msg1']
