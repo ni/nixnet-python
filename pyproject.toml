@@ -25,9 +25,7 @@ classifiers = [
     "Programming Language :: Python :: Implementation :: PyPy",
     "Topic :: System :: Hardware :: Hardware Drivers",
 ]
-packages = [
-    { include = "nixnet" },
-]
+packages = [{ include = "nixnet", from = "src" }]
 
 
 [tool.poetry.dependencies]
