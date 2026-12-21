@@ -1,0 +1,41 @@
+name: Report test results
+
+# Runs in the base repo's context with a write token, so it can post PR
+# comments and check runs even for PRs opened from forks.
+# SECURITY: never check out or execute PR code in this workflow.
+on: # zizmor: ignore[dangerous-triggers] -- no checkout; artifacts treated as data only
+  workflow_run:
+    workflows: ["PR"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  report_test_results:
+    name: Report test results
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'
+    permissions:
+      checks: write # needed to push the aggregated report
+      pull-requests: write # needed to post the report to the PR
+      actions: read
+    steps:
+      - name: Download test results and event file
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: artifacts
+
+      - name: List downloaded files
+        run: ls -R artifacts
+
+      - name: Publish test results
+        uses: EnricoMi/publish-unit-test-result-action@c950f6fb443cb5af20a377fd0dfaa78838901040 # v2.23.0
+        with:
+          commit: ${{ github.event.workflow_run.head_sha }}
+          event_file: artifacts/event_file/event.json
+          event_name: ${{ github.event.workflow_run.event }}
+          files: "artifacts/test-results-*/*.xml"
+          check_name: "Report-Test-Results"
+          comment_mode: ${{ github.event.workflow_run.event == 'pull_request' && 'always' || 'off' }}
