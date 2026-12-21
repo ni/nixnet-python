@@ -50,7 +50,16 @@ jobs:
           python-version: ${{ matrix.python.version }}
 
       - name: Install tox
-        run: python -m pip install --upgrade tox
+        shell: bash
+        env:
+          MATRIX_PYTHON_VERSION: ${{ matrix.python.version }}
+        run: |
+          if [[ "$MATRIX_PYTHON_VERSION" == "3.9" || "$MATRIX_PYTHON_VERSION" == "pypy3.9" ]]; then
+            # virtualenv >= 21.16.0 dropped Python/PyPy 3.9 support
+            python -m pip install --upgrade tox "virtualenv<21.16"
+          else
+            python -m pip install --upgrade tox
+          fi
 
       - name: Set up Poetry
         uses: ni/python-actions/setup-poetry@dee640bba235ae28fdc6b7337c643bd06358ae90 # v0.9.0
@@ -73,19 +82,7 @@ jobs:
 
       - name: Run unit tests
         shell: bash
-        env:
-          MATRIX_PYTHON_VERSION: ${{ matrix.python.version }}
-          TOX_ENV: ${{ matrix.python.tox-env }}
-        run: |
-          if [[ "$MATRIX_PYTHON_VERSION" == pypy* ]]; then
-            ls -la "$pythonLocation/bin"
-            PYPY_BIN="$(command -v pypy3 || command -v pypy3.9 || echo "$pythonLocation/bin/pypy3")"
-            echo "Using PYPY_BIN=$PYPY_BIN"
-            "$PYPY_BIN" --version
-            tox -c tox.ini -e "$TOX_ENV" -x "testenv:pypy3-test.base_python=$PYPY_BIN" -vv
-          else
-            tox -c tox.ini -e "$TOX_ENV"
-          fi
+        run: tox -c tox.ini -e ${{ matrix.python.tox-env }}
 
       - name: Upload test results
         if: always()
