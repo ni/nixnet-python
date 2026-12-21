@@ -63,7 +63,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .tox
-          key: nixnet-python-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('tox.ini', 'poetry.lock', 'pyproject.toml') }}
+          key: nixnet-python-${{ runner.os }}-py${{ matrix.python.version }}-${{ hashFiles('tox.ini', 'poetry.lock', 'pyproject.toml') }}
 
       - name: Run unit tests
         shell: bash
