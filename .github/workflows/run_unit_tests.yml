@@ -59,6 +59,12 @@ jobs:
         if: startsWith(matrix.python.version, 'pypy')
         run: poetry self add poetry-plugin-export
 
+      - name: Set up PyPy
+        if: startsWith(matrix.python.version, 'pypy')
+        uses: ni/python-actions/setup-python@dee640bba235ae28fdc6b7337c643bd06358ae90 # v0.9.0
+        with:
+          python-version: ${{ matrix.python.version }}
+
       - name: Cache tox environments
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
