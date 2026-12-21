@@ -37,9 +37,15 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
+      - name: Set up Python (for Poetry and tox on PyPy)
+        if: startsWith(matrix.python.version, 'pypy')
         uses: ni/python-actions/setup-python@dee640bba235ae28fdc6b7337c643bd06358ae90 # v0.9.0
-        id: setup-python
+        with:
+          python-version: '3.11'
+
+      - name: Set up Python
+        if: ${{ !startsWith(matrix.python.version, 'pypy') }}
+        uses: ni/python-actions/setup-python@dee640bba235ae28fdc6b7337c643bd06358ae90 # v0.9.0
         with:
           python-version: ${{ matrix.python.version }}
 
