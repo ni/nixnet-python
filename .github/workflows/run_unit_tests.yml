@@ -28,7 +28,7 @@ jobs:
           # tox.ini has a PyPy poetry-export workaround specific to Ubuntu
           - os: ubuntu-latest
             python:
-              version: '3.9'
+              version: 'pypy3.9'
               tox-env: 'pypy3-test'
 
     steps:
@@ -73,7 +73,19 @@ jobs:
 
       - name: Run unit tests
         shell: bash
-        run: tox -c tox.ini -e ${{ matrix.python.tox-env }}
+        env:
+          MATRIX_PYTHON_VERSION: ${{ matrix.python.version }}
+          TOX_ENV: ${{ matrix.python.tox-env }}
+        run: |
+          if [[ "$MATRIX_PYTHON_VERSION" == pypy* ]]; then
+            ls -la "$pythonLocation/bin"
+            PYPY_BIN="$(command -v pypy3 || command -v pypy3.9 || echo "$pythonLocation/bin/pypy3")"
+            echo "Using PYPY_BIN=$PYPY_BIN"
+            "$PYPY_BIN" --version
+            tox -c tox.ini -e "$TOX_ENV" -x "testenv:pypy3-test.base_python=$PYPY_BIN" -vv
+          else
+            tox -c tox.ini -e "$TOX_ENV"
+          fi
 
       - name: Upload test results
         if: always()
