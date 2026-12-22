@@ -21,9 +21,9 @@ jobs:
           - version: '3.13'
             tox-env: 'py313-test'
           - version: '3.14'
-            tox-env: 'py313-test'
+            tox-env: 'py314-test'
           - version: '3.15'
-            tox-env: 'py313-test'
+            tox-env: 'py315-test'
         include:
           # tox.ini has a PyPy poetry-export workaround specific to Ubuntu
           - os: ubuntu-latest
