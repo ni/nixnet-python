@@ -978,5 +978,5 @@ type = ["pytest-mypy"]
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.9,<3.14"
-content-hash = "d9aaa0ba4cbf88f3e3d2dc308bd88a8ba51187e35c3fcf95fde55b272aa63b32"
+python-versions = ">=3.9,<4.0"
+content-hash = "39069e8513b953728a6b8da0f054ae77290b8d16e05ca948450d01834bfd6526"

@@ -5,7 +5,7 @@ description = "NI-XNET Python API"
 authors = [{ name = "NI", email = "opensource@ni.com" }]
 license = "MIT"
 readme = "README.rst"
-requires-python = ">=3.9,<3.14"
+requires-python = ">=3.9,<4.0"
 keywords = ["nixnet"]
 dynamic = ["dependencies"]
 classifiers = [
@@ -36,7 +36,7 @@ changelog = "https://github.com/ni/nixnet-python/blob/main/CHANGELOG.md"
 documentation = "https://nixnet.readthedocs.io"
 
 [tool.poetry.dependencies]
-six = "1.17.0"
+six = "^1.17.0"
 
 [tool.poetry.group.test]
 optional = true
