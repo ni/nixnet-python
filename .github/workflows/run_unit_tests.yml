@@ -54,7 +54,7 @@ jobs:
         env:
           MATRIX_PYTHON_VERSION: ${{ matrix.python.version }}
         run: |
-          if [[ "$MATRIX_PYTHON_VERSION" == "3.9" || "$MATRIX_PYTHON_VERSION" == "pypy3.9" ]]; then
+          if [[ "$MATRIX_PYTHON_VERSION" == "pypy3.9" ]]; then
             # virtualenv >= 21.16.0 dropped Python/PyPy 3.9 support
             python -m pip install --upgrade tox "virtualenv<21.16"
           else
