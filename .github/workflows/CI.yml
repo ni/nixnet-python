@@ -26,7 +26,6 @@ jobs:
   # results to the right PR/commit. No write permissions needed.
   upload_event_file:
     name: Upload event file
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Upload event file
