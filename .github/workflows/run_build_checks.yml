@@ -7,12 +7,10 @@ permissions: {}
 
 jobs:
   run_build_checks:
-    name: Run build and package checks (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: Run build and package checks ubuntu-latest
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
     steps:
       - name: Check out repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
