@@ -7,7 +7,7 @@ permissions: {}
 
 jobs:
   run_build_checks:
-    name: Run lint, type, docs, and package checks (${{ matrix.os }})
+    name: Run build and package checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

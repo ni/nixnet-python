@@ -20,17 +20,42 @@ jobs:
       pull-requests: write # needed to post the report to the PR
       actions: read
     steps:
-      - name: Download test results and event file
+      - name: Download event file
+        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
+          name: event_file
+          path: artifacts/event_file
+
+      - name: Download test results
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: test-results-*
           path: artifacts
 
-      - name: List downloaded files
-        run: ls -R artifacts
+      - name: Check downloaded artifacts
+        id: check_artifacts
+        shell: bash
+        run: |
+          if [ -d artifacts ]; then
+            ls -R artifacts
+          else
+            echo "No artifacts directory found."
+          fi
+          if [ -f artifacts/event_file/event.json ] && compgen -G "artifacts/test-results-*/*.xml" > /dev/null; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Missing event_file or test-results XML; skipping publish."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Publish test results
+        if: steps.check_artifacts.outputs.ready == 'true'
         uses: EnricoMi/publish-unit-test-result-action@c950f6fb443cb5af20a377fd0dfaa78838901040 # v2.23.0
         with:
           commit: ${{ github.event.workflow_run.head_sha }}
