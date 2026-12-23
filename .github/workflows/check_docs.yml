@@ -37,7 +37,7 @@ jobs:
           PACKAGE_NAME: ${{ inputs.package-name }}
   check_docs:
     name: Check docs for ${{ inputs.package-name }}
-    # needs: get_package_info
+    needs: get_package_info
     if: ${{ inputs.check-docs == 'true' }}
     runs-on: ubuntu-latest
     defaults:
@@ -64,6 +64,3 @@ jobs:
         run: poetry install -v --only main,docs
       - name: Generate docs
         run:  poetry run sphinx-build docs docs/_build -b html -W
-
-
-#  matrix here is not defined. so no os and python version
