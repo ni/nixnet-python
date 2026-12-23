@@ -14,13 +14,35 @@ jobs:
     name: Check workflows
     uses: ./.github/workflows/check_workflows.yml
 
+  get_package_names:
+    name: Get package names
+    uses: ./.github/workflows/get_package_names.yml
+
+  check_packages:
+    name: Check ${{ matrix.package-name }}
+    needs: get_package_names
+    strategy:
+      matrix:
+        package-name: ${{ fromJson(needs.get_package_names.outputs.package-names) }}
+    uses: ./.github/workflows/check_package.yml
+    with:
+      package-name: ${{ matrix.package-name }}
+
+  run_unit_tests:
+    name: Run unit tests ${{ matrix.package-name }}
+    needs: get_package_names
+    strategy: 
+      matrix:
+        package-name: ${{ fromJson(needs.get_package_names.outputs.package-names) }}
+    uses: ./.github/workflows/run_unit_tests.yml
+    with:
+      package-name: ${{ matrix.package-name }}
+
+  
   run_build_checks:
     name: Run build checks
     uses: ./.github/workflows/run_build_checks.yml
 
-  run_unit_tests:
-    name: Run unit tests
-    uses: ./.github/workflows/run_unit_tests.yml
 
   # Saves the triggering event so the workflow_run reporter can attribute
   # results to the right PR/commit. No write permissions needed.

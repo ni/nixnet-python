@@ -2,34 +2,41 @@ name: Run unit tests
 
 on:
   workflow_call:
+    inputs:
+      package-name:
+        description: 'The name of the package folder to test.'
+        default: ''
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      package-name:
+        description: 'The name of the package folder to test.'
+        default: ''
+        required: true
+        type: string
 
 permissions: {}
 
 jobs:
+  get_package_info:
+    name: Get package info - ${{ inputs.package-name }}
+    uses: ./.github/workflows/get_package_info.yml
+    with:
+      package-name: ${{ inputs.package-name }}
+
   run_unit_tests:
-    name: Run unit tests (${{ matrix.os }}, Python ${{ matrix.python.version }})
+    name: Run unit tests - ${{ inputs.package-name }} (${{ matrix.python-version }} - ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    needs: get_package_info
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python:
-          - version: '3.11'
-            tox-env: 'py311-test'
-          - version: '3.12'
-            tox-env: 'py312-test'
-          - version: '3.13'
-            tox-env: 'py313-test'
-          - version: '3.14'
-            tox-env: 'py314-test'
-          - version: '3.15'
-            tox-env: 'py315-test'
+        python-version: ['3.11', '3.12', '3.13', '3.14', '3.14t', '3.15']
         include:
-          # tox.ini has a PyPy poetry-export workaround specific to Ubuntu
           - os: ubuntu-latest
-            python:
-              version: 'pypy3.9'
-              tox-env: 'pypy3-test'
+            python-version: 'pypy3.9'
 
     steps:
       - name: Check out repo
@@ -37,57 +44,71 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python (for Poetry and tox on PyPy)
-        if: startsWith(matrix.python.version, 'pypy')
+      - name: Get OS version
+        run: echo "osVersion=$ImageOS" >> "$GITHUB_ENV"
+        shell: bash
+
+      - name: Set up Python (for PyPy)
+        if: startsWith(matrix.python-version, 'pypy')
         uses: ni/python-actions/setup-python@dee640bba235ae28fdc6b7337c643bd06358ae90 # v0.9.0
         with:
           python-version: '3.11'
 
       - name: Set up Python
-        if: ${{ !startsWith(matrix.python.version, 'pypy') }}
+        if: ${{ !startsWith(matrix.python-version, 'pypy') }}
         uses: ni/python-actions/setup-python@dee640bba235ae28fdc6b7337c643bd06358ae90 # v0.9.0
         with:
-          python-version: ${{ matrix.python.version }}
-
-      - name: Install tox
-        shell: bash
-        env:
-          MATRIX_PYTHON_VERSION: ${{ matrix.python.version }}
-        run: |
-          if [[ "$MATRIX_PYTHON_VERSION" == "pypy3.9" ]]; then
-            # virtualenv >= 21.16.0 dropped Python/PyPy 3.9 support
-            python -m pip install --upgrade tox "virtualenv<21.16"
-          else
-            python -m pip install --upgrade tox
-          fi
+          python-version: ${{ matrix.python-version }}
 
       - name: Set up Poetry
         uses: ni/python-actions/setup-poetry@dee640bba235ae28fdc6b7337c643bd06358ae90 # v0.9.0
 
       - name: Install poetry-plugin-export (PyPy)
-        if: startsWith(matrix.python.version, 'pypy')
+        if: startsWith(matrix.python-version, 'pypy')
         run: poetry self add poetry-plugin-export
 
       - name: Set up PyPy
-        if: startsWith(matrix.python.version, 'pypy')
+        if: startsWith(matrix.python-version, 'pypy')
         uses: ni/python-actions/setup-python@dee640bba235ae28fdc6b7337c643bd06358ae90 # v0.9.0
         with:
-          python-version: ${{ matrix.python.version }}
+          python-version: ${{ matrix.python-version }}
 
-      - name: Cache tox environments
+      - name: Cache ${{ inputs.package-name }} virtualenv
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .tox
-          key: nixnet-python-${{ runner.os }}-${{ startsWith(matrix.python.version, 'pypy') && matrix.python.version || format('py{0}', matrix.python.version) }}-${{ hashFiles('tox.ini', 'poetry.lock', 'pyproject.toml') }}
+          path: ${{ github.workspace }}/${{ needs.get_package_info.outputs.package-basepath == '.' && '.venv' || format('{0}/.venv', needs.get_package_info.outputs.package-basepath) }}
+          key: ${{ inputs.package-name }}-${{ matrix.os }}-${{ startsWith(matrix.python-version, 'pypy') && matrix.python-version || format('py{0}', matrix.python-version) }}-${{ hashFiles('**/poetry.lock') }}
 
-      - name: Run unit tests
+      - name: Install ${{ inputs.package-name }}
+        if: ${{ !startsWith(matrix.python-version, 'pypy') }}
+        run: poetry install -v --with test
+        working-directory: ${{ github.workspace }}/${{ needs.get_package_info.outputs.package-basepath }}
         shell: bash
-        run: tox -c tox.ini -e ${{ matrix.python.tox-env }}
 
-      - name: Upload test results
+      - name: Install ${{ inputs.package-name }} (PyPy)
+        if: startsWith(matrix.python-version, 'pypy')
+        working-directory: ${{ github.workspace }}/${{ needs.get_package_info.outputs.package-basepath }}
+        shell: bash
+        run: |
+          poetry env use pypy3
+          # Workaround for PyPy 3.9 cpyext AssertionError on `poetry install` (see tox.ini)
+          poetry export --with test --without-hashes -f requirements.txt --output "$RUNNER_TEMP/requirements.txt"
+          poetry run pip install -r "$RUNNER_TEMP/requirements.txt"
+          poetry run pip install --no-deps -e .
+
+      - name: Run ${{ inputs.package-name }} unit tests and code coverage
+        env:
+          PACKAGE_NAME: ${{ inputs.package-name }}
+          MATRIX_OS: ${{ matrix.os }}
+          PYTHON_VERSION: ${{ startsWith(matrix.python-version, 'pypy') && matrix.python-version || format('py{0}', matrix.python-version) }}
+        run: poetry run pytest -m "not integration" -v --cov="$PACKAGE_NAME" --junitxml="test_results/$PACKAGE_NAME-$MATRIX_OS-$PYTHON_VERSION.xml"
+        working-directory: ${{ github.workspace }}/${{ needs.get_package_info.outputs.package-basepath }}
+        shell: bash
+
+      - name: Upload ${{ inputs.package-name }} test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-${{ runner.os }}-${{ startsWith(matrix.python.version, 'pypy') && matrix.python.version || format('py{0}', matrix.python.version) }}
-          path: junit/*.xml
+          name: test-results-${{ inputs.package-name }}-${{ matrix.os }}-${{ startsWith(matrix.python-version, 'pypy') && matrix.python-version || format('py{0}', matrix.python-version) }}
+          path: ${{ github.workspace }}/${{ needs.get_package_info.outputs.package-basepath == '.' && 'test_results/*.xml' || format('{0}/test_results/*.xml', needs.get_package_info.outputs.package-basepath) }}
           if-no-files-found: warn
