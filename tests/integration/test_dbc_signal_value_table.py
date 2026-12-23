@@ -39,7 +39,7 @@ def test_dbc_signal_value_table():
 
 @pytest.mark.integration
 def test_signal_dbc_signal_value_table():
-    database_filepath = os.path.join(os.path.dirname(__file__), 'databases\\attributes.dbc')
+    database_filepath = os.path.join(os.path.dirname(__file__), '..', 'databases', 'attributes.dbc')
     with database.Database(database_filepath) as db:
         cluster = db.clusters['Cluster']
         frame1 = cluster.frames['Msg1']

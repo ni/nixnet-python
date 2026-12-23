@@ -42,7 +42,7 @@ def test_database_database_properties():
 def test_database_database_save():
     # Avoid using an installed example database for saving to ensure those aren't modified.
     # Instead, save the pre-existing 'attributes.dbc' database to a temp XML (FIBEX).
-    input_filepath = os.path.join(os.path.dirname(__file__), 'databases\\attributes.dbc')
+    input_filepath = os.path.join(os.path.dirname(__file__), '..', 'databases', 'attributes.dbc')
     output_filepath = tempfile.NamedTemporaryFile(suffix='.xml', delete=False).name
     with database.Database(input_filepath) as db:
         db.save(output_filepath)

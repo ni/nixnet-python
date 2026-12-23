@@ -20,8 +20,11 @@ from datetime import datetime
 import os
 import re
 import sys
+
 import tomli
-sys.path.insert(0, os.path.abspath('../'))
+
+src_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, src_path)
 
 
 def get_project_metadata_from_pyproject_toml():

@@ -56,7 +56,7 @@ def test_database_cluster_properties_common():
 
 @pytest.mark.integration
 def test_database_cluster_export():
-    input_filepath = os.path.join(os.path.dirname(__file__), 'databases\\attributes.dbc')
+    input_filepath = os.path.join(os.path.dirname(__file__), '..', 'databases', 'attributes.dbc')
     output_filepath = tempfile.NamedTemporaryFile(suffix='.dbc', delete=False).name
     with database.Database(input_filepath) as db:
         cluster = db.clusters['Cluster']  # type: database.Cluster
