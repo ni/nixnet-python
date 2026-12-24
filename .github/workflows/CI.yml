@@ -41,6 +41,7 @@ jobs:
   
   run_build_checks:
     name: Run build checks
+    needs: check_packages
     uses: ./.github/workflows/run_build_checks.yml
 
 
