@@ -81,7 +81,7 @@ jobs:
 
       - name: Install ${{ inputs.package-name }}
         if: ${{ !startsWith(matrix.python-version, 'pypy') }}
-        run: poetry install -v --with test
+        run: poetry install -v --with test   # This needs to be check after pyproject.toml file update.  
         working-directory: ${{ github.workspace }}/${{ needs.get_package_info.outputs.package-basepath }}
         shell: bash
 

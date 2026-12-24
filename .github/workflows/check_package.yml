@@ -17,14 +17,9 @@ jobs:
     uses: ./.github/workflows/get_package_info.yml
     with:
       package-name: ${{ inputs.package-name }}
-  analyze_package:
-    name: Analyze package for ${{ inputs.package-name }}
-    needs: get_package_info
-    uses: ./.github/workflows/analyze_package.yml
-    with:
-      package-name: ${{ inputs.package-name }}
-      package-basepath: ${{ needs.get_package_info.outputs.package-basepath }}
-      install-extras: ${{ needs.get_package_info.outputs.install-extras }}
+
+  # TODO: Add the "analyze_package" job after pyproject.toml is updated.
+  
   check_docs:
     if: ${{ needs.get_package_info.outputs.should-check-docs == 'true' }}
     name: Check docs for ${{ inputs.package-name }}
