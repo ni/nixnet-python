@@ -1,0 +1,57 @@
+name: Report test results
+
+# Runs in the base repo's context with a write token, so it can post PR
+# comments and check runs even for PRs opened from forks.
+# SECURITY: never check out or execute PR code in this workflow.
+on: # zizmor: ignore[dangerous-triggers] -- no checkout; artifacts treated as data only
+  workflow_run:
+    workflows: ["PR"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  report_test_results:
+    name: Report test results
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'
+    permissions:
+      checks: write # needed to push the aggregated report
+      pull-requests: write # needed to post the report to the PR
+      actions: read
+    steps:
+      - name: Download event file and Test results
+        continue-on-error: true
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: artifacts
+
+      - name: Check downloaded artifacts
+        id: check_artifacts
+        shell: bash
+        run: |
+          if [ -d artifacts ]; then
+            ls -R artifacts
+          else
+            echo "No artifacts directory found."
+          fi
+
+          if [ -f artifacts/event_file/event.json ] && compgen -G "artifacts/test-results-*/*.xml" > /dev/null; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Missing event_file or test-results XML; skipping publish."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish test results
+        if: steps.check_artifacts.outputs.ready == 'true'
+        uses: EnricoMi/publish-unit-test-result-action@c950f6fb443cb5af20a377fd0dfaa78838901040 # v2.23.0
+        with:
+          commit: ${{ github.event.workflow_run.head_sha }}
+          event_file: artifacts/event_file/event.json
+          event_name: ${{ github.event.workflow_run.event }}
+          files: "artifacts/test-results-*/*.xml"
+          check_name: "Report-Test-Results"
+          comment_mode: ${{ github.event.workflow_run.event == 'pull_request' && 'always' || 'off' }}
