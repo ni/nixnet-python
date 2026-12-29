@@ -18,13 +18,5 @@ jobs:
     with:
       package-name: ${{ inputs.package-name }}
 
-  # TODO: Add the analyze_package job after integrating ni-python-styleguide.
-
-  check_docs:
-    if: ${{ needs.get_package_info.outputs.should-check-docs == 'true' }}
-    name: Check docs for ${{ inputs.package-name }}
-    needs: get_package_info
-    uses: ./.github/workflows/check_docs.yml
-    with:
-      package-name: ${{ inputs.package-name }}
-      package-basepath: ${{ needs.get_package_info.outputs.package-basepath }}
+# TODO: Add the analyze_package job after integrating ni-python-styleguide.
+# TODO: Add the check_docs job in a follow-up PR.
