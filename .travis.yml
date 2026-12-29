@@ -4,11 +4,11 @@ language: python
 # For pypy versions, see https://github.com/pyenv/pyenv/tree/master/plugins/python-build/share/python-build
 # For Travis-supported Python versions, see https://docs.travis-ci.com/user/languages/python/#python-versions
 python:
-  - 3.9
-  - 3.10
-  - 3.11
-  - 3.12
-  - 3.13
+  - "3.11"
+  - "3.12"
+  - "3.13"
+  - "3.14"
+  - "3.15"
 install:
   - python -m pip install --upgrade pip
   - pip install --upgrade tox-travis
@@ -20,15 +20,15 @@ script:
   - tox -c tox-integration.ini -l
 after_success:
   - coveralls
-# Explicitly include the pypy3.9-7.3.9 job since it requires different install steps
+# Explicitly include the PyPy 3.11 job since it requires different install steps
 jobs:
   include:
-    - python: pypy3.9-7.3.9
+    - python: pypy3.11
       install:
         - python -m pip install --upgrade pip
         - pip install --upgrade tox-travis
         - pip install --upgrade coveralls
         # poetry-plugin-export is required for Poetry 2.0+ to export a requirements.txt file as a
         # workaround for the AsssertionError from cpyext (CPython compatibility layer) issue with
-        # `poetry install / sync` when using pypy3.9-7.3.9 in Ubuntu Jammy
+        # `poetry install / sync` in Ubuntu Jammy
         - pip install --upgrade --prefer-binary poetry poetry-plugin-export

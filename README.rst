@@ -91,7 +91,7 @@ Status
 **nixnet** currently supports
 
 * Windows operating system.
-* CPython 3.9+ and PyPy3.
+* CPython 3.11 through 3.15 and PyPy 3.11.
 * NI-XNET 15.5+
 
 License

@@ -59,12 +59,12 @@ To run the tests::
 
 Examples for debugging failures::
 
-  $ # Only run Python 3.9 unit tests
-  $ tox -e py39-test
+  $ # Only run Python 3.11 unit tests
+  $ tox -e py311-test
   $ # Further filter those tests to all starting with test_frames
-  $ tox -e py39-test -- -k test_frames
+  $ tox -e py311-test -- -k test_frames
   $ # Drop into PDB on first failure and quit when done
-  $ tox -e py39-test -- -x --pdb
+  $ tox -e py311-test -- -x --pdb
 
 Developer Certificate of Origin (DCO)
 -------------------------------------
